@@ -39,7 +39,7 @@ Move the `nginx.conf.default` to `nginx.conf`. If you are running the system on 
 
 And then run:
 
-    $ docker build base
+    $ docker compose build base
     $ docker compose --profile init up # Imports initial data and performs setup
     $ docker compose up --build
 

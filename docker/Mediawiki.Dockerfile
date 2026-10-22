@@ -1,6 +1,6 @@
 # Use the official MediaWiki image as the base
 # 1.43.3 is the lts version
-FROM mediawiki:1.43.3-fpm
+FROM mediawiki:1.43-fpm
 
 ARG WEB_ROOT=/var/www/html
 ARG LOCAL_SETTINGS=$WEB_ROOT/LocalSettings.php
