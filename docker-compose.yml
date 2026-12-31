@@ -69,6 +69,10 @@ services:
       PHP_MEMORY_LIMIT: 1024M
     expose:
       - "9000"
+    logging:
+      driver: syslog
+      options:
+        tag: "mwlib/{{.Name}}"
 
   db-init:
     platform: linux/amd64
@@ -106,6 +110,10 @@ services:
       SMTP_PASS: ${SMTP_PASS}
     command: ["/db-init.sh"]
     restart: "no"
+    logging:
+      driver: syslog
+      options:
+        tag: "mwlib/{{.Name}}"
 
   wiki-database:
     platform: linux/amd64
@@ -127,6 +135,10 @@ services:
       - 3306:3306
     volumes:
       - db:/var/lib/mysql
+    logging:
+      driver: syslog
+      options:
+        tag: "mwlib/{{.Name}}"
 
   base:
     platform: linux/amd64
@@ -137,6 +149,10 @@ services:
       context: .
       dockerfile: docker/Dockerfile.base
     image: base
+    logging:
+      driver: syslog
+      options:
+        tag: "mwlib/{{.Name}}"
 
   q_serve:
     platform: linux/amd64
@@ -151,6 +167,10 @@ services:
     expose:
       - "8090"
     restart: unless-stopped
+    logging:
+      driver: syslog
+      options:
+        tag: "mwlib/{{.Name}}"
 
   zip_worker:
     platform: linux/amd64
@@ -184,6 +204,10 @@ services:
     volumes:
       - ./cache:/app/cache
     restart: unless-stopped
+    logging:
+      driver: syslog
+      options:
+        tag: "mwlib/{{.Name}}"
 
   job_dispatcher:
     platform: linux/amd64
@@ -207,6 +231,10 @@ services:
     ports:
       - "5680:5680"
     restart: unless-stopped
+    logging:
+      driver: syslog
+      options:
+        tag: "mwlib/{{.Name}}"
 
   render_worker:
     platform: linux/amd64
@@ -242,6 +270,10 @@ services:
     volumes:
       - ./cache:/app/cache
     restart: unless-stopped
+    logging:
+      driver: syslog
+      options:
+        tag: "mwlib/{{.Name}}"
 
   nginx:
     platform: linux/amd64
@@ -274,6 +306,10 @@ services:
     # Wait until PHP-FPM in the mediawiki container accepts connections before starting nginx,
     # so nginx never starts with a stale or unreachable address for "mediawiki" after a reboot.
     command: bash -c 'until (exec 3<>/dev/tcp/mediawiki/9000) 2>/dev/null; do sleep 1; done; exec nginx -g "daemon off;"'
+    logging:
+      driver: syslog
+      options:
+        tag: "mwlib/{{.Name}}"
 
   certbot:
     platform: linux/amd64
@@ -287,6 +323,10 @@ services:
       LANG: C.UTF-8
       LC_ALL: C.UTF-8
     command: renew
+    logging:
+      driver: syslog
+      options:
+        tag: "mwlib/{{.Name}}"
 
 
 volumes:
