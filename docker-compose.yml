@@ -162,6 +162,8 @@ services:
     build:
       context: .
       dockerfile: docker/QServe.Dockerfile
+      additional_contexts:
+        base: "service:base"
     depends_on:
       - base
     expose:
@@ -177,6 +179,8 @@ services:
     build:
       context: .
       dockerfile: docker/Worker.Dockerfile
+      additional_contexts:
+        base: "service:base"
     command: >
       python
       -u -Xfrozen_modules=off -m debugpy --listen 0.0.0.0:5678 -m mwlib.core.nslave
@@ -214,6 +218,8 @@ services:
     build:
       context: .
       dockerfile: docker/JobDispatcher.Dockerfile
+      additional_contexts:
+        base: "service:base"
     depends_on:
       - base
       - q_serve
@@ -241,6 +247,8 @@ services:
     build:
       context: .
       dockerfile: docker/Worker.Dockerfile
+      additional_contexts:
+        base: "service:base"
     depends_on:
       - base
       - q_serve
@@ -275,11 +283,32 @@ services:
       options:
         tag: "mwlib/{{.Name}}"
 
+  cache_cleaner:
+    # Deletes book-render cache entries older than 30 days, once an hour,
+    # using mwlib's own purge_cache() (max_age is in seconds: 2592000 = 30 days).
+    build:
+      context: .
+      dockerfile: docker/Worker.Dockerfile        # use the same context/dockerfile as render_worker
+      additional_contexts:
+        base: "service:base"
+    command: >
+      sh -c 'while true; do
+        python -c "from mwlib.core.serve import purge_cache; purge_cache(2592000, \"/app/cache\")";
+        echo "$$(date -u +%FT%TZ) cache purge done, size now: $$(du -sh /app/cache | cut -f1)";
+        sleep 3600;
+      done'
+    volumes:
+      - ./cache:/app/cache                 # must match render_worker's cache mount exactly
+    restart: unless-stopped
+
   nginx:
     platform: linux/amd64
     build:
       context: .
       dockerfile: docker/Nginx.Dockerfile
+    # Wait until PHP-FPM in the mediawiki container accepts connections before starting nginx,
+    # so nginx never starts with a stale or unreachable address for "mediawiki" after a reboot.
+    command: bash -c 'until (exec 3<>/dev/tcp/mediawiki/9000) 2>/dev/null; do sleep 1; done; exec nginx -g "daemon off;"'
     restart: unless-stopped
     depends_on:
       - mediawiki
@@ -303,9 +332,6 @@ services:
     ports:
       - "80:80"
       - "443:443"
-    # Wait until PHP-FPM in the mediawiki container accepts connections before starting nginx,
-    # so nginx never starts with a stale or unreachable address for "mediawiki" after a reboot.
-    command: bash -c 'until (exec 3<>/dev/tcp/mediawiki/9000) 2>/dev/null; do sleep 1; done; exec nginx -g "daemon off;"'
     logging:
       driver: syslog
       options:
