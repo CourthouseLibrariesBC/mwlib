@@ -9,6 +9,7 @@
 /cache
 certs/*
 certbot-www/*
+backup_certs
 mediawiki/keys
 *.so
 *.o
