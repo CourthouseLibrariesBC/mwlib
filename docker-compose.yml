@@ -150,6 +150,7 @@ services:
       - base
     expose:
       - "8090"
+    restart: unless-stopped
 
   zip_worker:
     platform: linux/amd64
@@ -182,6 +183,7 @@ services:
       - q_serve
     volumes:
       - ./cache:/app/cache
+    restart: unless-stopped
 
   job_dispatcher:
     platform: linux/amd64
@@ -204,6 +206,7 @@ services:
       - "8899"
     ports:
       - "5680:5680"
+    restart: unless-stopped
 
   render_worker:
     platform: linux/amd64
@@ -238,6 +241,7 @@ services:
       GEVENT_SUPPORT: True
     volumes:
       - ./cache:/app/cache
+    restart: unless-stopped
 
   nginx:
     platform: linux/amd64
@@ -267,6 +271,9 @@ services:
     ports:
       - "80:80"
       - "443:443"
+    # Wait until PHP-FPM in the mediawiki container accepts connections before starting nginx,
+    # so nginx never starts with a stale or unreachable address for "mediawiki" after a reboot.
+    command: bash -c 'until (exec 3<>/dev/tcp/mediawiki/9000) 2>/dev/null; do sleep 1; done; exec nginx -g "daemon off;"'
 
   certbot:
     platform: linux/amd64
