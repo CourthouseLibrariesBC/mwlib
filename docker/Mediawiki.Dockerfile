@@ -24,7 +24,7 @@ RUN echo "log_errors = On\nerror_log = /var/log/php_errors.log\nmemory_limit = 1
 RUN touch /var/log/php_errors.log && chmod a+w /var/log/php_errors.log
 
 # Create info.php for diagnostics
-RUN echo "<?php phpinfo(); ?>" > /var/www/html/info.php
+# RUN echo "<?php phpinfo(); ?>" > /var/www/html/info.php
 
 # Install extensions at build time
 RUN rm -rf /var/www/html/extensions/* \
