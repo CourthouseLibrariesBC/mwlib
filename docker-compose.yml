@@ -117,7 +117,7 @@ services:
 
   wiki-database:
     platform: linux/amd64
-    image: mariadb:11.6.2
+    image: mariadb:11.8.10
     restart: always
     environment:
       LANG: C.UTF-8
@@ -131,8 +131,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-    ports:
-      - 3306:3306
+#    ports:
+#      - 3306:3306
     volumes:
       - db:/var/lib/mysql
     logging:
